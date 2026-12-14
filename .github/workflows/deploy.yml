@@ -1,10 +1,14 @@
-# 每次 push 到 main，就把 wiki/ 用 Quartz 轉成 HTML，發佈到 GitHub Pages
+# Lab2：CI/CD 自動化部署
+#   push 到 main（或手動按 Run workflow）
+#     → check  檢查筆記（CI：有錯就停，不會部署壞掉的網站）
+#     → build  Quartz 把 wiki/ 轉成 HTML + 產生 llms.txt
+#     → deploy 發佈到 GitHub Pages（CD）
 name: Build & Deploy Wiki
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:        # 也可以在 Actions 頁面手動執行
+  workflow_dispatch:        # Actions 頁面可手動執行
 
 permissions:
   contents: read
@@ -16,22 +20,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出筆記
+        uses: actions/checkout@v6
+
+      - name: 檢查筆記（frontmatter、斷鏈）
+        run: python3 scripts/check_wiki.py wiki
+
   build:
+    needs: check            # check 失敗就不會執行
     runs-on: ubuntu-latest
     steps:
       - name: 取出筆記 (vault)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           path: vault
 
       - name: 取出 Quartz (Markdown → HTML 產生器)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: jackyzha0/quartz
           ref: v4
           path: quartz
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
 
@@ -62,7 +76,22 @@ jobs:
       - name: 產生 llms.txt（給 LLM 讀的索引）
         run: python3 vault/scripts/build_llms_txt.py vault/wiki quartz/public "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: 部署摘要
+        run: |
+          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          {
+            echo "### 🚀 建置結果"
+            echo ""
+            echo "| 項目 | 值 |"
+            echo "|---|---|"
+            echo "| 觸發方式 | \`${{ github.event_name }}\` |"
+            echo "| Commit | \`${GITHUB_SHA::7}\` |"
+            echo "| 筆記頁數 | $(find vault/wiki -name '*.md' | wc -l) |"
+            echo "| 產生檔案數 | $(find quartz/public -type f | wc -l) |"
+            echo "| 網站 | $URL |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: quartz/public
 
@@ -74,4 +103,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
