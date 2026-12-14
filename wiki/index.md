@@ -28,7 +28,7 @@ updated: 2026-12-14
 ## 實作 labs
 | 頁面 | 日期 |
 |---|---|
-| [[labs/Lab01-Obsidian部落格]] | 2026-12-14 |
+| [[labs/Lab01-Obsidian部落格\|Lab01 Git 與 GitHub Actions 自動部署實作]] | 2026-12-14 |
 
 ## 來源摘要 sources
 _（還沒有，收錄 `raw/` 資料後會出現在這裡）_

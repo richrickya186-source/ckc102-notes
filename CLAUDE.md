@@ -24,6 +24,7 @@ wiki/
   concepts/       ← 概念頁：一個概念一頁（例：Git.md、VLAN.md）
   labs/           ← 實作紀錄：一次 lab 一頁，含指令與結果
   sources/        ← 來源摘要：raw/ 裡每份資料一頁摘要
+  attachments/    ← 要發佈到網站的圖片（例：attachments/lab01/），用相對路徑引用
 raw/              ← 原始資料（不發佈到網站）
 templates/        ← Obsidian 範本（不發佈）
 ```

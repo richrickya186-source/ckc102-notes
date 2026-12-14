@@ -10,3 +10,6 @@ updated: 2026-12-14
 
 ## [2026-12-14] init | 建立 wiki 骨架
 建立 `raw/`、`wiki/`、`CLAUDE.md`、GitHub Actions 部署流程，寫入 10 個概念頁與 [[labs/Lab01-Obsidian部落格]]。
+
+## [2026-12-14] lab | Lab01 Git 與 GitHub Actions 自動部署實作
+安裝 Git、設定身分、git init/add/commit、建立 GitHub repo、設定 Pages 來源、push，第一次 Actions 部署成功（commit `1f51426`，43 秒）。改寫 [[labs/Lab01-Obsidian部落格]] 為含截圖的完整教學。
