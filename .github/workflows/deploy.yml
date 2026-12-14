@@ -1,0 +1,77 @@
+# 每次 push 到 main，就把 wiki/ 用 Quartz 轉成 HTML，發佈到 GitHub Pages
+name: Build & Deploy Wiki
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # 也可以在 Actions 頁面手動執行
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出筆記 (vault)
+        uses: actions/checkout@v4
+        with:
+          path: vault
+
+      - name: 取出 Quartz (Markdown → HTML 產生器)
+        uses: actions/checkout@v4
+        with:
+          repository: jackyzha0/quartz
+          ref: v4
+          path: quartz
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 安裝 Quartz
+        working-directory: quartz
+        run: npm ci
+
+      - name: 設定網站（標題、網址、語系）
+        working-directory: quartz
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          REPO="${{ github.event.repository.name }}"
+          sed -i "s|pageTitle: \"Quartz 4\"|pageTitle: \"ckc102 學習筆記\"|" quartz.config.ts
+          sed -i "s|locale: \"en-US\"|locale: \"zh-TW\"|" quartz.config.ts
+          sed -i "s|baseUrl: \"quartz.jzhao.xyz\"|baseUrl: \"${OWNER,,}.github.io/${REPO}\"|" quartz.config.ts
+          # 關掉社群預覽圖（要下載字型、拖慢建置，筆記站用不到）
+          sed -i 's|^\(\s*\)Plugin.CustomOgImages(),|\1// Plugin.CustomOgImages(),|' quartz.config.ts
+
+      - name: 只放 wiki/ 進網站（raw/ 不公開）
+        run: |
+          rm -rf quartz/content
+          cp -r vault/wiki quartz/content
+
+      - name: 建置 HTML
+        working-directory: quartz
+        run: npx quartz build
+
+      - name: 產生 llms.txt（給 LLM 讀的索引）
+        run: python3 vault/scripts/build_llms_txt.py vault/wiki quartz/public "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: quartz/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
