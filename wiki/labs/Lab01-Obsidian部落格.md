@@ -7,7 +7,7 @@ created: 2026-12-14
 updated: 2026-12-14
 ---
 
-這個 lab 把 [[concepts/Obsidian|Obsidian]] 筆記庫推到 [[concepts/GitHub|GitHub]]，再由 [[concepts/GitHub-Actions|GitHub Actions]] 自動轉成 HTML、發佈到 [[concepts/GitHub-Pages|GitHub Pages]]。從安裝 Git 一路做到網站上線，是我第一條完整的 [[concepts/CI-CD|CI/CD]] pipeline。
+這個 lab 把 [[concepts/Obsidian|Obsidian]] 筆記庫推到 [[concepts/GitHub|GitHub]]，再由 [[concepts/GitHub-Actions|GitHub Actions]] 自動轉成 HTML、發佈到 [[concepts/GitHub-Pages|GitHub Pages]]。從安裝 Git 一路做到網站上線，是我第一條完整的 [[concepts/CI-CD|CI-CD]] pipeline。
 
 > [!info] 成果
 > - Repo：https://github.com/richrickya186-source/ckc102-notes
